@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garde-robe sur le Hub</title>
+<meta name="theme-color" content="#141c2e">
+<style>
+:root{--bg:#141c2e;--ink:#f3efe6;--soft:#aeb7cb;--ecru:#efe8d8}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px;min-height:100vh;text-align:center}
+h1{font-size:28px;line-height:1.15}
+p{color:var(--soft);max-width:34ch}
+button{font:inherit;font-weight:600;font-size:20px;min-height:64px;width:100%;max-width:340px;border-radius:16px;border:0;background:var(--ecru);color:#1d2840;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:2px solid rgba(239,232,216,.35);font-size:17px;min-height:52px}
+button:disabled{opacity:.5}
+#st{min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Ma garde-robe<br>sur le Hub</h1>
+<p>Touche le bouton, puis choisis ton Nest Hub dans la liste.</p>
+<button id="go" disabled>Afficher sur le Hub</button>
+<button id="stop" class="alt" hidden>Arrêter</button>
+<p id="st">Préparation…</p>
+<script>
+// Lance l'appli d'affichage DashCast sur le Hub (la même que CATT) et lui donne l'adresse de la garde-robe.
+const PAGE=new URL('./',location.href).href;           // index.html du même site
+const APP='84912283',NS='urn:x-cast:es.offd.dashcast';
+const st=t=>document.getElementById('st').textContent=t;
+let ctx=null;
+window.__onGCastApiAvailable=ok=>{
+ if(!ok){st("Le cast n'est pas disponible ici : ouvre cette page dans Chrome.");return}
+ ctx=cast.framework.CastContext.getInstance();
+ ctx.setOptions({receiverApplicationId:APP,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+ document.getElementById('go').disabled=false;st('');
+};
+async function send(){
+ const s=ctx.getCurrentSession();if(!s)return;
+ await s.sendMessage(NS,{url:PAGE,force:true,reload:false});
+ st('Affiché sur '+s.getCastDevice().friendlyName+'.');document.getElementById('stop').hidden=false;
+}
+document.getElementById('go').onclick=async()=>{
+ try{if(!ctx.getCurrentSession())await ctx.requestSession();await send()}
+ catch(e){st(e==='cancel'||e&&e.code==='cancel'?'':"Ça n'a pas marché, réessaie.")}
+};
+document.getElementById('stop').onclick=()=>{ctx.endCurrentSession(true);document.getElementById('stop').hidden=true;st('Arrêté.')};
+setTimeout(()=>{if(!ctx)st("Le cast n'est pas disponible ici : ouvre cette page dans Chrome.")},6000);
+</script>
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+</body>
+</html>
