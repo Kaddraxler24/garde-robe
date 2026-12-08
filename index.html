@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma tenue du jour</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141c2e;--ink:#f3efe6;--soft:#aeb7cb;--line:rgba(239,232,216,.16);--ecru:#efe8d8;--tile:#e7e2d7;--ok:#9fd9b2;--warn:#f2c46b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:Barlow,system-ui,sans-serif;font-size:2.6vh;line-height:1.35;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.4vh;padding:3.6vh 4vw}
+h1,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:3vw}
+.when{display:flex;align-items:baseline;gap:2vw}
+.clock{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:9vh;line-height:.9;font-variant-numeric:tabular-nums}
+.day{font-size:3.4vh;color:var(--soft)}
+.day b{color:var(--ink);font-weight:600}
+.wx{text-align:right;font-size:2.7vh;color:var(--soft)}
+.wx b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:5.4vh;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3vw;align-items:center;min-height:0}
+.lbl{font-size:2.6vh;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+h1{font-size:7vh;margin:.8vh 0 1.4vh;text-wrap:balance}
+.tags{display:flex;gap:1vw;flex-wrap:wrap}
+.tag{font-size:2.4vh;font-weight:600;padding:.4vh 1.2vw;border-radius:99px;background:rgba(239,232,216,.14);color:var(--ecru)}
+.tag.sc{background:var(--ecru);color:#1d2840}
+ul{list-style:none;padding:0;margin-top:1.8vh}
+li{position:relative;padding-left:1.5em;margin-bottom:.9vh;color:#dfe3ec}
+li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:600}
+li.m::before{content:"☂";color:var(--warn)}
+li.w::before{content:"!";color:var(--warn)}
+.lay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vh;height:100%;max-height:58vh;align-content:center}
+.tile{background:var(--tile);border-radius:2vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1vh;color:#2b2a27;min-height:0}
+.tile svg{height:18vh;width:18vh}
+.tile b{font-size:2.2vh;font-weight:600;line-height:1.2;text-align:center}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1vw;border-top:1px solid var(--line);padding-top:1.8vh}
+.wd{display:flex;align-items:center;gap:.8vw}
+.wd .mini{display:flex;flex-direction:column;flex:none}
+.wd svg{width:5.4vh;height:5.4vh}
+.wd svg+svg{margin-top:-1.4vh}
+.wd b{display:block;font-size:2.4vh;font-weight:600}
+.wd small{display:block;font-size:2vh;color:var(--soft);line-height:1.2}
+.nav{display:flex;gap:1.2vw;margin-top:1.6vh}
+.nav button{font:inherit;font-weight:600;font-size:2.6vh;white-space:nowrap;min-height:7vh;padding:0 2.4vw;border-radius:1.6vh;border:2px solid rgba(239,232,216,.35);background:transparent;color:var(--ink);cursor:pointer}
+.nav .main{background:var(--ecru);color:#1d2840;border-color:var(--ecru)}
+button{-webkit-tap-highlight-color:transparent}
+.tile{border:0;font:inherit;cursor:pointer}
+.week{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wd{border:2px solid transparent;border-radius:1.6vh;background:transparent;color:inherit;font:inherit;text-align:left;padding:.6vh .6vw;cursor:pointer;min-height:7.5vh}
+.wd[aria-current=true]{border-color:var(--ecru);background:rgba(239,232,216,.08)}
+.sheet{position:fixed;inset:0;background:rgba(10,14,24,.86);display:none;align-items:center;justify-content:center;padding:4vh 4vw}
+.sheet.on{display:flex}
+.card{background:#1d2840;border:1px solid var(--line);border-radius:2.4vh;padding:3vh 3vw;width:100%;max-width:92vw;max-height:92vh;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6vh 3vw;align-items:start}
+.card .sw{background:var(--tile);border-radius:2vh;width:30vh;height:30vh;display:flex;align-items:center;justify-content:center}
+.card .sw svg{width:26vh;height:26vh}
+.card h2{font-family:"Barlow Condensed",sans-serif;font-size:5.4vh;line-height:1}
+.card p{color:#dfe3ec;margin-top:1.2vh}
+.card .goes{display:flex;flex-wrap:wrap;gap:1vh;margin-top:1.6vh}
+.card .goes span{display:flex;align-items:center;gap:.6vw;background:rgba(239,232,216,.1);border-radius:1.2vh;padding:.4vh 1vw .4vh .4vw;font-size:2.2vh}
+.card .goes svg{width:5vh;height:5vh;background:var(--tile);border-radius:1vh}
+.card .x{grid-column:1/-1;justify-self:end}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="when"><div class="clock" id="clock"></div><div class="day" id="day"></div></div>
+  <div class="wx" id="wx"></div>
+</header>
+<main class="main">
+  <section>
+    <div class="lbl" id="lbl"></div>
+    <h1 id="name"></h1>
+    <div class="tags" id="tags"></div>
+    <ul id="why"></ul>
+    <div class="nav"><button class="main" id="other">Autre proposition</button><button id="today">Aujourd'hui</button></div>
+  </section>
+  <section class="lay" id="lay"></section>
+</main>
+<footer class="week" id="week"></footer>
+<div class="sheet" id="sheet"><div class="card" id="card"></div></div>
+
+<script>
+/* Moteur de la garde-robe : pièces, verdicts par paire, note d'une tenue, propositions du jour.
+   Utilisé par la page (index.html) et par la tâche du soir (node). Aucune dépendance. */
+(function(root){
+// tn: intensité L clair / M moyen / D foncé · fm: famille de couleur · f: style 1 sport → 3 habillé · cl: couleur (2 vive, 1 douce)
+const items=[
+ {id:'cb',cat:'bas',name:'Chino beige',sh:'chino beige',brand:'Jack & Jones',k:'pants',c:'#cbbd9c',tn:'L',fm:'beige',f:2,tip:"Ton bas le plus clair : mets-le avec un haut foncé (bleu nuit) pour du contraste."},
+ {id:'cg',cat:'bas',name:'Chino gris anthracite',sh:'chino gris',brand:'Jack & Jones',k:'pants',c:'#55565a',tn:'D',fm:'gris',f:2,tip:"Ton bas le plus habillé. Il fait ressortir les hauts clairs et colorés."},
+ {id:'jc',cat:'bas',name:'Jean slim bleu clair',sh:'jean clair',brand:'Jules',k:'pants',c:'#9cbbd6',jean:1,tn:'L',fm:'denim',f:2,tip:"Va avec absolument tout. Idéal sous un haut foncé pour le contraste."},
+ {id:'jm',cat:'bas',name:'Jean slim Urbanflex bleu',sh:'jean bleu',brand:'Jules',k:'pants',c:'#5f88a8',jean:1,tn:'M',fm:'denim',f:2,tip:"Ton jean le plus polyvalent, un peu plus habillé que le clair."},
+ {id:'jog',cat:'bas',name:'Jogger chino beige',sh:'jogger beige',brand:'',k:'pants',c:'#cdbfa5',jog:1,tn:'L',fm:'beige',f:1,tip:"Ton bas le plus décontracté, pour le week-end : avec les sweats et les running."},
+ {id:'cargo',cat:'bas',name:'Pantalon cargo noir',sh:'cargo noir',brand:'',k:'pants',c:'#1d1d1f',cargo:1,tn:'D',fm:'noir',f:1,tip:"Base foncée et décontractée : fait ressortir les hauts clairs et l'orange. Plutôt pour le week-end."},
+ {id:'roule',cat:'hauts',name:'Pull col roulé écru',sh:'col roulé écru',brand:'Jules',k:'top',c:'#efe8d8',neck:'roll',tn:'L',fm:'beige',f:3,tip:"Ta pièce la plus élégante. Avec le chino gris et le manteau en laine, c'est une vraie tenue de ville."},
+ {id:'kaki',cat:'hauts',name:'Col roulé kaki en coton',sh:'col roulé kaki',brand:'Doppelganger',k:'top',c:'#8f7d55',neck:'roll',tn:'M',fm:'kaki',f:3,tip:"Un ton terre chaud et élégant. Superbe avec le chino gris, les jeans et les baskets blanches."},
+ {id:'block',cat:'hauts',name:'Pull colorblock écru / marine',sh:'pull colorblock',brand:'Jules',k:'top',c:'#ece4d2',c2:'#1f2a3d',neck:'crew',tn:'M',fm:'block',f:2,tip:"Il a déjà 2 couleurs : garde le reste simple, jean ou chino uni."},
+ {id:'marron',cat:'hauts',name:'Pull bleu nuit col marron',sh:'pull col marron',brand:'Jules',k:'top',c:'#1e2a44',neck:'collar',cc:'#7a4b2b',tn:'D',fm:'marine',f:3,tip:"Le col marron est ton détail : reprends-le avec les sneakers sable ou la semelle gomme des running."},
+ {id:'nuit',cat:'hauts',name:'Pull col rond bleu nuit',sh:'pull bleu nuit',brand:'Jules',k:'top',c:'#1f2b45',neck:'crew',tn:'D',fm:'marine',f:2,tip:"Le basique absolu. Avec le chino beige ou un jean clair, c'est le combo le plus sûr."},
+ {id:'beige',cat:'hauts',name:'Pull col rond beige',sh:'pull beige',brand:'Primark',k:'top',c:'#d6c3a0',neck:'crew',tn:'L',fm:'beige',f:2,tip:"Jamais avec un bas beige. Avec le chino gris ou un jean, il est parfait."},
+ {id:'tom',cat:'hauts',name:'Pull col montant 3 boutons bleu nuit',sh:'col montant',brand:'Tom Tailor',k:'top',c:'#1c2740',neck:'henley',tn:'D',fm:'marine',f:3,tip:"Boutons fermés pour un look habillé, ouverts pour le décontracté."},
+ {id:'orange',cat:'hauts',name:'Sweat à capuche orange',sh:'hoodie orange',brand:'Celio',k:'top',c:'#f0954a',neck:'hood',tn:'M',fm:'orange',f:1,cl:2,tip:"Ta pièce couleur, pour le week-end : tout le reste neutre. Sous une veste bleue ou verte, il claque."},
+ {id:'sauge',cat:'hauts',name:'Sweat imprimé vert sauge',sh:'sweat sauge',brand:'Jules',k:'top',c:'#c9d6ae',neck:'crew',print:1,tn:'L',fm:'vert',f:1,cl:1,tip:"Couleur douce : top avec le chino gris, le jean ou le jogger. Évite le manteau kaki, vert sur vert."},
+ {id:'gris',cat:'hauts',name:'Sweat à capuche gris',sh:'hoodie gris',brand:'Jack & Jones',k:'top',c:'#9a9ca0',neck:'hood',tn:'M',fm:'gris',f:1,tip:"Pièce sport, pour le week-end : jeans, jogger ou chino beige. Sous le manteau en laine, c'est un look urbain réussi."},
+ {id:'kiabi',cat:'hauts',name:'Sweat col rond beige clair',sh:'sweat beige clair',brand:'Kiabi',k:'top',c:'#e4dccd',neck:'crew',tn:'L',fm:'beige',f:1,tip:"Basique clair et doux : génial avec le chino gris et les jeans. Avec les bas beige, ça manque de contraste."},
+ {id:'polo',cat:'hauts',name:'Sweat col polo écru chiné',sh:'sweat col polo',brand:'Écusson vert NBA',k:'top',c:'#ebe5d8',neck:'polo',patch:1,tn:'L',fm:'beige',f:2,tip:"Entre le sweat et le polo : plus soigné qu'un sweat. L'écusson vert se marie avec le manteau kaki et le teddy."},
+ {id:'chk',cat:'hauts',name:'Chemise flanelle à carreaux noir et gris',sh:'chemise à carreaux',brand:'Hollister',k:'top',c:'#a9a9a6',c2:'#2a2a2a',check:1,neck:'shirt',tn:'M',fm:'gris',f:2,tip:"Motif fort : garde le bas uni (jean, chino beige). Ouverte sur un sweat uni, elle fait une surchemise."},
+ {id:'chkb',cat:'hauts',name:'Surchemise à capuche à carreaux beige',sh:'surchemise à carreaux',brand:'Hollister',k:'top',c:'#ddd6c6',c2:'#8a6f52',check:1,neck:'shirt',hood:1,hc:'#efe9dc',tn:'L',fm:'beige',f:1,tip:"Tons beige, gris et marron : top avec les jeans, le cargo noir ou le chino gris. Le marron des carreaux va avec les sneakers sable."},
+ {id:'basses',cat:'chaussures',name:'Clarks Un Costa blanches',sh:'Clarks basses',brand:'Clarks',k:'shoe',c:'#f6f5f1',sole:'#ffffff',tn:'L',fm:'blanc',f:2,tip:"Tes chaussures passe-partout : elles vont avec tous tes bas et tous tes hauts."},
+ {id:'mont',cat:'chaussures',name:'Clarks running blanches',sh:'running',brand:'Clarks',k:'shoe',c:'#f1efea',sole:'#e6e2d9',gum:'#9a6a3e',runner:1,tn:'L',fm:'blanc',f:1,tip:"Style running rétro, plus sport : top avec les jeans, le jogger et les sweats. La semelle gomme rappelle le col marron."},
+ {id:'sable',cat:'chaussures',name:'Sneakers Waterhay sable',sh:'sneakers sable',brand:'Toile beige',k:'shoe',c:'#b49a74',sole:'#efe6d2',tn:'M',fm:'beige',f:2,tip:"Le sable réchauffe le denim et le gris. En toile : à éviter les jours de pluie."},
+ {id:'veste',cat:'vestes',name:'Veste légère marine et noir',sh:'veste légère',brand:'Jack & Jones',k:'jacket',c:'#1f2f55',c2:'#1a1b1f',tn:'D',fm:'marine',f:1,tip:"Pour les jours doux ou de petite pluie. Parfaite avec les sweats, capuche par-dessus."},
+ {id:'parka',cat:'vestes',name:'Parka noire',sh:'parka noire',brand:'',k:'jacket',c:'#1f2121',c2:'#1f2121',long:1,tn:'D',fm:'noir',f:2,tip:"Parka technique à capuche pour le froid et la pluie : le noir va sur tout, et fait ressortir les hauts clairs et l'orange."},
+ {id:'manteau',cat:'vestes',name:'Manteau en laine kaki',sh:'manteau en laine',brand:'Laine recyclée',k:'jacket',c:'#4b4a36',c2:'#4b4a36',long:1,tn:'D',fm:'kaki',f:3,tip:"Ta pièce la plus élégante pour l'hiver : sur le col roulé écru ou un pull bleu nuit avec le chino gris, c'est très classe."},
+ {id:'holl',cat:'vestes',name:'Veste doublée sherpa marine',sh:'veste Hollister',brand:'Hollister',k:'jacket',c:'#27324a',c2:'#27324a',sherpa:1,tn:'D',fm:'marine',f:1,tip:"Chaude et décontractée : top avec les sweats, les jeans et les running."},
+ {id:'teddy',cat:'vestes',name:'Teddy gris et écru',sh:'teddy',brand:'Celio',k:'varsity',c:'#85878a',c2:'#ebe4d3',tn:'M',fm:'gris',f:1,tip:"Pièce forte et sport : sur un sweat ou un pull col rond, avec un jean et des baskets blanches."}
+];
+const byId=Object.fromEntries(items.map(i=>[i.id,i]));
+const of=c=>items.filter(i=>i.cat===c);
+const T=of('hauts'),B=of('bas'),SH=of('chaussures'),O=of('vestes');
+
+// Réglages : jours travaillés (0 = dimanche) et ce qui est exclu au travail (style smart casual)
+const CONFIG={city:'Metz',workDays:[1,2,3,4,5],workExclude:['orange','gris','jog','cargo','chkb']};
+
+// ---- verdicts par paire : cas explicites, le reste est jugé par les règles générales ----
+const PO={};
+const key=(a,b)=>[a,b].sort().join('|');
+const add=(A,Bs,s,r)=>{for(const a of A)for(const b of Bs)PO[key(a,b)]=[s,r]};
+const SMART=['roule','kaki','marron','tom'],NAVY=['nuit','marron','tom'],JEANS=['jc','jm'];
+add(['beige'],['cb','jog'],0,"Même beige en haut et en bas : ça fait un bloc délavé.");
+add(['kiabi','polo'],['cb','jog'],1,"Deux beiges clairs très proches : il faut une veste foncée pour structurer.");
+add(['gris'],['cg'],0,"Gris sur gris, et une capuche avec un chino habillé, ça jure.");
+add(['roule'],['cb'],1,"Écru sur beige, ton sur ton : chic seulement avec une veste foncée par-dessus.");
+add(['kaki'],['cb'],1,"Kaki et beige, deux tons chauds proches : casse avec des baskets blanches.");
+add(NAVY,['cg'],1,"Bleu nuit sur anthracite : deux foncés, peu de contraste.");
+add(['orange'],['cb'],1,"Orange et beige : chaleureux mais un peu fade, mieux avec un jean ou du gris.");
+add(SMART,['jog'],1,"Pull habillé avec un jogger : décalé, à garder pour le décontracté.");
+add(['block'],['cb','cg','jc','jm','jog'],2,"Le pull a déjà 2 couleurs : un bas uni le met en valeur.");
+add(['nuit','tom','marron'],['cb'],2,"Bleu nuit et beige : le duo classique, contraste parfait.");
+add(['nuit','tom','marron'],['jc'],2,"Haut foncé sur jean clair : contraste net, ça marche toujours.");
+add(['orange'],['cg'],2,"L'anthracite calme l'orange et rend le sweat plus adulte.");
+add(['sauge'],['cb','jog'],2,"Vert sauge et beige : deux tons doux qui vont ensemble.");
+add(['polo'],['jm'],2,"Écru sur jean bleu : il marche à tous les coups.");
+add(['cb'],['sable'],1,"Chino beige et sneakers sable : beaucoup de beige.");
+add(['jog'],['sable'],1,"Jogger beige et sneakers sable : trop de beige au même endroit.");
+add(['cb'],['mont'],1,"Running avec un chino : un peu sport, ça passe.");
+add(['jog'],['mont'],2,"Jogger et running : le combo confort parfait.");
+add(['jc','jm','cg'],['sable'],2,"Le sable réchauffe le bleu et le gris.");
+add(['roule','kaki','tom'],['mont'],1,"Running avec un pull habillé : un peu sport.");
+add(['marron'],['mont'],2,"La semelle gomme rappelle le col marron.");
+add(['marron'],['sable'],2,"Le sable rappelle le col marron.");
+add(['orange'],['sable'],2,"Orange et sable : une harmonie de tons chauds.");
+add(['beige','kiabi','polo'],['sable'],1,"Pull et chaussures du même beige : il faut un bas qui contraste.");
+add(['veste','teddy','holl'],SMART,1,"Veste sport sur un pull habillé : un peu décalé.");
+add(['veste','holl'],NAVY,1,"Marine sur bleu nuit : tout se fond.");
+add(['teddy'],['gris'],1,"Gris sur gris avec le teddy : ça manque de relief.");
+add(['teddy'],JEANS,2,"Teddy et jean : le duo classique du style college.");
+add(['teddy'],['orange','sauge','kiabi','block','nuit','beige'],2,"Le teddy gris et écru habille bien un haut simple.");
+add(['teddy'],['polo'],2,"Teddy et col polo à écusson : style college assumé.");
+add(['manteau'],['kaki'],1,"Kaki sur kaki : tout dans la même teinte.");
+add(['manteau'],['orange'],1,"Hoodie orange sous un manteau en laine : décalé.");
+add(['manteau'],['sauge'],1,"Vert sur vert : les deux se mélangent.");
+add(['manteau'],['roule','marron','nuit','tom','block','beige'],2,"Manteau en laine sur un pull : élégant.");
+add(['manteau'],['gris'],2,"Hoodie sous un manteau en laine : le look urbain qui marche.");
+add(['manteau'],['jog'],1,"Manteau en laine avec un jogger : trop d'écart de style.");
+add(['manteau'],['mont'],1,"Running sous un manteau en laine : un peu sport.");
+add(['polo'],['manteau'],2,"Le kaki du manteau rappelle l'écusson vert.");
+add(['veste','holl'],['orange'],2,"Orange et bleu marine : couleurs complémentaires, ça claque.");
+add(['parka'],['orange'],2,"Orange sous une parka noire : la couleur ressort à fond.");
+add(['chk'],['cg'],1,"Gris sur gris avec des carreaux : ça manque de relief.");
+add(['chk'],['cargo'],1,"Carreaux noirs sur pantalon noir : sombre, mets des baskets blanches.");
+add(['chk'],['cb'],2,"Carreaux gris et noirs sur beige : le motif ressort bien.");
+add(['chkb'],['cb','jog'],1,"Carreaux beige sur un bas beige : ça se confond.");
+add(['chkb'],['cargo'],2,"Carreaux clairs sur noir : bon contraste.");
+add(['chkb'],['sable'],2,"Le marron des carreaux rappelle les sneakers sable.");
+add(['teddy'],['chk','chkb'],1,"Teddy sur des carreaux : trop de motifs et de détails.");
+add(['marron','nuit','tom'],['cargo'],1,"Bleu nuit sur noir : deux foncés, peu de contraste.");
+add(['orange'],['cargo'],2,"Orange sur noir : ça claque.");
+add(['roule','polo','kiabi','beige','sauge'],['cargo'],2,"Haut clair sur pantalon noir : contraste fort et net.");
+add(['manteau'],['cargo'],1,"Manteau en laine avec un cargo : écart de style.");
+add(['basses','mont'],['cargo'],2,"Baskets blanches sous un pantalon noir : contraste net.");
+function generic(a,b){
+ const P={[a.cat]:a,[b.cat]:b},t=P.hauts,bo=P.bas,s=P.chaussures,o=P.vestes;
+ if(t&&bo){
+  if(bo.fm==='denim')return t.cl?"La couleur ressort bien sur le denim.":t.tn==='D'?"Haut foncé sur jean : bon contraste.":"Le denim va avec tout.";
+  if(t.tn!==bo.tn&&(t.tn==='D'||bo.tn==='D'))return "Bon contraste clair / foncé.";
+  if(t.cl)return "La couleur ressort sur un bas neutre.";
+  return "Tons neutres qui s'accordent.";
+ }
+ if(s)return s.fm==='blanc'?"Les baskets blanches vont avec tout.":"Le sable s'accorde aux tons neutres.";
+ if(o)return o.tn!==(t||bo).tn?"La veste contraste bien avec cette pièce.":"Même intensité, mais les matières se distinguent.";
+ return "S'accordent bien.";
+}
+function pair(a,b){
+ if(!a||!b||a.cat===b.cat)return null;
+ return PO[key(a.id,b.id)]||[2,generic(a,b)];
+}
+
+// ---- note d'une tenue complète ----
+function evalOutfit(t,b,s,o){
+ const P=[[t,b],[t,s],[b,s]];
+ if(o)P.push([o,t],[o,b],[o,s]);
+ const res=P.map(([x,y])=>({x,y,v:pair(x,y)}));
+ let sc=9*res.reduce((n,r)=>n+r.v[0],0)/res.length/2;
+ const notes=[],note=(d,txt)=>{sc+=d;notes.push([d,txt])};
+ const all=[t,b,s,o].filter(Boolean);
+ if(all.filter(x=>x.fm==='beige').length>=3)note(-1.5,"3 pièces beige ou écru : une de trop.");
+ if(t.tn===b.tn&&b.fm!=='denim'&&t.id!=='block')note(-1,"Haut et bas de même intensité : peu de contraste.");
+ else if((t.tn==='D'&&b.tn==='L')||(t.tn==='L'&&b.tn==='D'))note(.5,"Vrai contraste clair / foncé entre le haut et le bas.");
+ const fs=all.map(x=>x.f);
+ if(Math.max(...fs)-Math.min(...fs)>=2)note(-1,"Mélange de pièces très habillées et très sport.");
+ if(t.id==='marron'&&(s.id==='sable'||s.id==='mont'))note(1,"Le marron du col se retrouve aux pieds.");
+ if(t.id==='orange'&&o&&['veste','holl'].includes(o.id))note(1,"Orange et veste bleue : couleurs complémentaires.");
+ if(t.id==='orange'&&o&&o.id==='parka')note(.5,"L'orange ressort sur la parka noire.");
+ if(s.fm==='blanc'&&t.tn==='L')note(.5,"Les baskets blanches rappellent le haut clair.");
+ if(o&&o.id==='manteau'&&t.f===3)note(.5,"Manteau en laine et pull habillé : très élégant.");
+ if(t.id==='polo'&&o&&o.id==='manteau')note(.5,"L'écusson vert fait écho au manteau kaki.");
+ if(t.id==='block'&&o&&o.fm==='marine')note(.5,"La veste reprend le marine du pull.");
+ if(res.some(r=>r.v[0]===0))sc=Math.min(sc,4);
+ sc=Math.max(0,Math.min(10,Math.round(sc*2)/2));
+ return {sc,res,notes};
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const fmt=n=>String(n).replace('.',',');
+const verdict=n=>n>=9?'Excellent':n>=8?'Très bien':n>=7?'Ça passe':n>=5?'Moyen':'À éviter';
+const named={};
+[['roule','cg','basses',"Le chic d'hiver"],['orange','jm','mont','Coup d’orange'],['marron','cb','sable','Bleu, marron, sable'],['block','jc','basses','Frais et net'],['sauge','cg','mont','Tons doux'],['tom','cb','basses','Bleu nuit et beige'],['beige','jm','sable','Tout en chaleur'],['gris','jc','mont','Week-end'],['nuit','jc','basses','Contraste clair-foncé'],['roule','jm','sable','Col roulé et denim'],['orange','cg','basses','Gris et orange'],['block','cb','basses','Le colorblock'],['sauge','jc','sable','Pastel'],['beige','cg','basses','Gris et beige'],['tom','jc','mont','Col montant décontracté'],['marron','jm','sable','Denim et détail marron'],['gris','cb','basses','Sport chic'],['nuit','cb','basses','Le sans-faute'],['orange','jc','sable','Tons chauds'],['kaki','cg','basses','Kaki et anthracite'],['kaki','jm','sable','Tons terre'],['kaki','jc','basses','Kaki et denim clair'],['kiabi','cg','basses','Clair sur foncé'],['orange','jog','mont','Jogger et orange'],['nuit','jog','basses','Jogger soigné'],['gris','jog','mont','Confort du dimanche'],['sauge','jog','basses','Doux et décontracté'],['polo','jm','basses','Style college'],['polo','cg','mont','Col polo et anthracite']].forEach(r=>named[r.slice(0,3).join('|')]=r[3]);
+const nameOf=(t,b,s)=>named[[t.id,b.id,s.id].join('|')]||cap(t.sh)+' et '+b.sh;
+const styleOf=(t,b)=>t.f===3&&b.id!=='jog'?'Habillé':(t.f===1||b.id==='jog')?'Décontracté':'Casual chic';
+
+// ---- météo → veste ----
+// w = {tmin, tmax, rain (probabilité %), mm (cumul)} ; sans météo : tenue de saison selon le mois
+function weatherMode(w,month){
+ if(!w||w.tmax==null){const k=[11,12,1,2,3].includes(month)?'froid':[4,5,10].includes(month)?'doux':'chaud';return {k,rain:false,frost:false,known:false}}
+ return {k:w.tmax<=10?'froid':w.tmax<=17?'doux':'chaud',rain:(w.rain||0)>=50||(w.mm||0)>=2,frost:w.tmin<=1||w.tmax<=4,known:true};
+}
+function outersFor(m){
+ if(m.k==='chaud')return [null];
+ if(m.rain)return m.k==='froid'?['parka','holl']:['parka','veste'];
+ return m.k==='froid'?['manteau','holl','parka']:['veste','teddy'];
+}
+const OUTER_WHEN={manteau:'par temps froid et sec',holl:'par temps froid, sec ou pluvieux',parka:'par temps froid ou de pluie',veste:'par temps doux ou de pluie',teddy:'par temps doux et sec'};
+function weatherLine(m,o,swapped){
+ const k={froid:'Froid',doux:'Temps doux',chaud:'Il fait bon'}[m.k]+(m.rain?' et pluie':'');
+ return k+(o?' : '+o.sh+' par-dessus.':' : pas besoin de veste.')+(m.rain?' Pas de sneakers en toile.':'');
+}
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};
+function bestOuter(t,b,s,m,seed){
+ const list=outersFor(m).map(id=>id&&byId[id]);
+ if(!list[0])return null;
+ const sc=list.map(x=>evalOutfit(t,b,s,x).sc),mx=Math.max(...sc),c=list.filter((x,i)=>sc[i]===mx);
+ return c[Math.floor(hash(seed||'')*c.length)];
+}
+const dayDiff=(a,b)=>Math.round((Date.UTC(...a.split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(...b.split('-').map((v,i)=>i===1?v-1:+v)))/864e5);
+
+// ---- propositions pour un jour ----
+// date 'AAAA-MM-JJ', w météo ou null, recent = [{date,t,b,s}] des jours précédents
+function propose(date,w,recent,n){
+ const [Y,M,D]=date.split('-').map(Number),dow=new Date(Date.UTC(Y,M-1,D)).getUTCDay();
+ const work=CONFIG.workDays.includes(dow),m=weatherMode(w,M);
+ const cands=[];
+ for(const t of T)for(const b of B)for(const s of SH){
+  if(work&&(CONFIG.workExclude.includes(t.id)||CONFIG.workExclude.includes(b.id)||CONFIG.workExclude.includes(s.id)))continue;
+  if(m.rain&&s.id==='sable')continue;
+  if(evalOutfit(t,b,s,null).sc<7)continue;
+  const o=bestOuter(t,b,s,m,date+t.id+b.id+s.id),e=evalOutfit(t,b,s,o);
+  let r=e.sc+hash(date+t.id+b.id+s.id)*.4;const extra=[];
+  if(m.frost&&['roule','kaki','tom'].includes(t.id)){r+=.5;extra.push("Col haut : idéal quand il gèle.")}
+  if(work&&t.f===3){r+=.3}
+  if(!work&&(t.f===1||b.id==='jog')){r+=.4}
+  for(const h of recent||[]){
+   const d=dayDiff(date,h.date);if(d<=0)continue;
+   if(h.t===t.id&&d<=4)r-=2.2-d*.2;
+   if(h.b===b.id&&d<=1)r-=1;
+   if(h.s===s.id&&d<=1)r-=.3;
+   if(h.t===t.id&&h.b===b.id&&h.s===s.id&&d<=14)r-=3;
+  }
+  cands.push({t,b,s,o,e,r,extra});
+ }
+ cands.sort((x,y)=>y.r-x.r);
+ const out=[],tops=new Set();
+ for(const c of cands){if(tops.has(c.t.id))continue;tops.add(c.t.id);out.push(c);if(out.length>=(n||6))break}
+ return {date,work,mode:m,options:out.map(c=>{
+  const {t,b,s,o,e}=c;
+  const pos=[...c.extra,...e.notes.filter(x=>x[0]>0).map(x=>x[1]),...e.res.filter(r=>r.v[0]===2&&(r.x===t||r.x===o)).map(r=>r.v[1])];
+  const neg=[...e.res.filter(r=>r.v[0]===1).map(r=>r.v[1]),...e.notes.filter(x=>x[0]<0).map(x=>x[1])];
+  return {t:t.id,b:b.id,s:s.id,o:o?o.id:null,sc:e.sc,name:nameOf(t,b,s),style:styleOf(t,b),why:[...new Set(pos)].filter((x,i,a)=>!(x==="Bon contraste clair / foncé."&&a.some(y=>y.startsWith("Vrai contraste")))).slice(0,3),warn:[...new Set(neg)].slice(0,1),meteo:weatherLine(m,o)};
+ })};
+}
+// texte court d'une proposition (notification)
+function describe(p){return [byId[p.t].name,byId[p.b].name,byId[p.s].name,p.o?byId[p.o].name:null].filter(Boolean).join(' + ')}
+
+root.GR={items,byId,of,T,B,SH,O,CONFIG,pair,evalOutfit,cap,fmt,verdict,nameOf,styleOf,weatherMode,outersFor,OUTER_WHEN,weatherLine,bestOuter,propose,describe};
+if(typeof module!=='undefined')module.exports=root.GR;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+{
+const GR=window.GR,{byId,evalOutfit,cap,fmt,nameOf,styleOf,weatherMode,propose,CONFIG}=GR;
+const PLANS={"2026-12-07":{"date":"2026-12-07","options":[{"b":"jm","meteo":"Froid : manteau en laine par-dessus.","name":"Col roulé écru et jean bleu","o":"manteau","s":"basses","sc":10,"style":"Habillé","t":"roule","warn":[],"why":["Col haut : idéal quand il gèle.","Les baskets blanches rappellent le haut clair.","Manteau en laine et pull habillé : très élégant."]},{"b":"jc","meteo":"Froid : manteau en laine par-dessus.","name":"Col montant et jean clair","o":"manteau","s":"sable","sc":10,"style":"Habillé","t":"tom","warn":[],"why":["Col haut : idéal quand il gèle.","Vrai contraste clair / foncé entre le haut et le bas.","Manteau en laine et pull habillé : très élégant."]},{"b":"jc","meteo":"Froid : parka noire par-dessus.","name":"Pull col marron et jean clair","o":"parka","s":"sable","sc":10,"style":"Habillé","t":"marron","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Le marron du col se retrouve aux pieds.","Haut foncé sur jean clair : contraste net, ça marche toujours."]},{"b":"cg","meteo":"Froid : parka noire par-dessus.","name":"Tons doux","o":"parka","s":"mont","sc":10,"style":"Décontracté","t":"sauge","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]},{"b":"cg","meteo":"Froid : parka noire par-dessus.","name":"Sweat beige clair et chino gris","o":"parka","s":"mont","sc":10,"style":"Décontracté","t":"kiabi","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]},{"b":"cg","meteo":"Froid : parka noire par-dessus.","name":"Col roulé kaki et chino gris","o":"parka","s":"sable","sc":9,"style":"Habillé","t":"kaki","warn":[],"why":["Col haut : idéal quand il gèle.","Bon contraste clair / foncé.","Le sable s'accorde aux tons neutres."]}],"pick":0,"weather":{"desc":"calme et froid, ensoleillé en journée","mm":0,"rain":10,"tmax":4,"tmin":-3}},"2026-12-08":{"date":"2026-12-08","options":[{"b":"jc","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Col montant et jean clair","o":"parka","s":"basses","sc":9.5,"style":"Habillé","t":"tom","warn":[],"why":["Col haut : idéal quand il gèle.","Vrai contraste clair / foncé entre le haut et le bas.","Haut foncé sur jean clair : contraste net, ça marche toujours."]},{"b":"cg","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Sweat beige clair et chino gris","o":"parka","s":"mont","sc":10,"style":"Décontracté","t":"kiabi","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]},{"b":"cg","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Tons doux","o":"parka","s":"mont","sc":10,"style":"Décontracté","t":"sauge","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]},{"b":"cg","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Col polo et anthracite","o":"parka","s":"mont","sc":10,"style":"Casual chic","t":"polo","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]},{"b":"jc","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Pull col marron et jean clair","o":"parka","s":"mont","sc":9.5,"style":"Habillé","t":"marron","warn":["Mélange de pièces très habillées et très sport."],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Le marron du col se retrouve aux pieds.","Haut foncé sur jean clair : contraste net, ça marche toujours."]},{"b":"cg","meteo":"Froid et pluie : parka noire par-dessus. Pas de sneakers en toile.","name":"Pull beige et chino gris","o":"parka","s":"mont","sc":10,"style":"Casual chic","t":"beige","warn":[],"why":["Vrai contraste clair / foncé entre le haut et le bas.","Les baskets blanches rappellent le haut clair.","Les baskets blanches vont avec tout."]}],"pick":0,"weather":{"desc":"brouillard, couvert avec pluie par moments","mm":null,"rain":70,"tmax":1,"tmin":-3}}};
+
+// ---------- garment drawings ----------
+let uid=0;
+const S='rgba(0,0,0,.38)';
+function top(o){
+ const id='c'+(uid++);
+ const body="M38 14 L28 17 L13 28 L7 78 L19 81 L26 42 L27 90 L73 90 L74 42 L81 81 L93 78 L87 28 L72 17 L62 14 Q50 24 38 14 Z";
+ let g='';
+ if(o.neck==='hood'||o.hood)g+=`<path d="M33 19 Q29 0 50 0 Q71 0 67 19 Z" fill="${o.hc||o.c}" stroke="${S}" stroke-width="1.2"/>`;
+ g+=`<path d="${body}" transform="translate(2 3)" fill="rgba(0,0,0,.13)"/>`;
+ if(o.c2){g+=`<path d="${body}" fill="${o.c2}" stroke="${S}" stroke-width="1.2"/><clipPath id="${id}"><rect x="0" y="0" width="100" height="49"/></clipPath><path d="${body}" fill="${o.c}" clip-path="url(#${id})" stroke="${S}" stroke-width="1.2"/>`}
+ else g+=`<path d="${body}" fill="${o.c}" stroke="${S}" stroke-width="1.2"/>`;
+ if(o.check){const pid='p'+(uid++);g+=`<pattern id="${pid}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="7" height="14" fill="${o.c2}" opacity=".45"/><rect width="14" height="7" fill="${o.c2}" opacity=".45"/></pattern><path d="${body}" fill="url(#${pid})"/>`}
+ g+=`<path d="M27 85 H73 M8 73 L20 76 M80 76 L92 73" stroke="rgba(0,0,0,.22)" stroke-width="1.2" fill="none"/>`;
+ if(o.neck==='crew')g+=`<path d="M38 14 Q50 24 62 14 Q50 29 38 14 Z" fill="rgba(0,0,0,.16)"/>`;
+ if(o.neck==='roll')g+=`<rect x="38" y="3" width="24" height="15" rx="4" fill="${o.c}" stroke="${S}" stroke-width="1.2"/><path d="M39 8 H61 M39 12 H61" stroke="rgba(0,0,0,.18)"/>`;
+ if(o.neck==='hood')g+=`<path d="M40 17 Q40 6 50 6 Q60 6 60 17 Q50 24 40 17 Z" fill="rgba(0,0,0,.24)"/><path d="M46 21 L45 40 M54 21 L55 40" stroke="rgba(0,0,0,.4)" stroke-width="1.3"/><path d="M36 63 H64 L68 82 H32 Z" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>`;
+ if(o.neck==='collar')g+=`<path d="M36 12 L50 31 L64 12 L68 16 L51 36 H49 L32 16 Z" fill="${o.cc}" stroke="${S}" stroke-width="1"/>`;
+ if(o.neck==='henley')g+=`<path d="M38 9 Q50 13 62 9 L62 17 Q50 22 38 17 Z" fill="${o.c}" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M50 19 V40" stroke="rgba(255,255,255,.3)"/><circle cx="50" cy="25" r="1.6" fill="#d9d4c7"/><circle cx="50" cy="31" r="1.6" fill="#d9d4c7"/><circle cx="50" cy="37" r="1.6" fill="#d9d4c7"/>`;
+ if(o.neck==='shirt')g+=`<path d="M38 13 L50 22 L46 29 L34 17 Z M62 13 L50 22 L54 29 L66 17 Z" fill="${o.c}" stroke="${S}" stroke-width="1.1"/><path d="M50 22 V90" stroke="rgba(0,0,0,.3)"/>`+[34,48,62,76].map(y=>`<circle cx="50" cy="${y}" r="1.4" fill="#f4f1ea" stroke="rgba(0,0,0,.3)" stroke-width=".5"/>`).join('');
+ if(o.neck==='polo')g+=`<path d="M38 14 L50 23 L45 31 L33 18 Z M62 14 L50 23 L55 31 L67 18 Z" fill="${o.c}" stroke="${S}" stroke-width="1.1"/><path d="M50 23 V40" stroke="rgba(0,0,0,.25)"/><circle cx="50" cy="33" r="1.4" fill="rgba(0,0,0,.3)"/>`;
+ if(o.patch)g+=`<rect x="57" y="34" width="9" height="12" rx="1.5" fill="#3f6b45" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><circle cx="65" cy="46" r="3" fill="#d98a4a" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>`;
+ if(o.print)g+=`<ellipse cx="50" cy="40" rx="7" ry="2.6" fill="rgba(60,80,50,.45)"/><path d="M44 45 H56 M45 48 H55" stroke="rgba(60,80,50,.4)"/>`;
+ return g;
+}
+function pants(o){
+ const p="M29 4 L71 4 L74 96 L55 96 L50 36 L45 96 L26 96 Z";
+ let g=`<path d="${p}" transform="translate(2 2)" fill="rgba(0,0,0,.13)"/><path d="${p}" fill="${o.c}" stroke="${S}" stroke-width="1.2"/>`;
+ g+=`<path d="M29.4 11 H70.6 M50 11 V32 M31 11 Q37 21 41 11 M69 11 Q63 21 59 11" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>`;
+ if(o.cargo)g+=`<path d="M27.6 46 H35 V62 H28.4 Z M72.4 46 H65 V62 H71.6 Z" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.22)"/><path d="M27.6 49 H35 M72.4 49 H65" stroke="rgba(255,255,255,.22)"/>`;
+ if(o.jog)g+=`<path d="M26.6 86 H45.6 M54.4 86 H73.6" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><path d="M27 89 H45 M27 92 H45 M55 89 H73 M55 92 H73" stroke="rgba(0,0,0,.14)"/><path d="M47 9 L45 26 M53 9 L55 26" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>`;
+ if(o.jean)g+=`<path d="M27 91 H45.4 M54.6 91 H73.4 M50 12 V31" stroke="#c98a3c" stroke-dasharray="2 2" stroke-width="1"/>`;
+ return g;
+}
+function shoe(o){
+ const u=o.high?"M8 70 Q5 57 19 55 L40 49 Q47 38 53 22 L84 19 Q92 21 92 32 L94 70 Z":"M8 70 Q5 57 19 55 L40 49 Q48 41 60 41 L84 40 Q94 42 94 55 L94 70 Z";
+ let g=`<ellipse cx="50" cy="82" rx="46" ry="4" fill="rgba(0,0,0,.14)"/><path d="${u}" fill="${o.c}" stroke="${S}" stroke-width="1.2"/>`;
+ if(o.runner)g+=`<rect x="3" y="63" width="94" height="17" rx="7" fill="${o.gum}" stroke="${S}" stroke-width="1.2"/><rect x="4" y="62" width="92" height="13" rx="6" fill="${o.sole}" stroke="${S}" stroke-width="1"/><path d="M18 72 L28 65 H40 L36 72 Z M46 72 L52 65 H62 L58 72 Z" fill="rgba(0,0,0,.08)"/><path d="M58 50 Q70 44 86 47" fill="none" stroke="rgba(0,0,0,.25)" stroke-dasharray="1.5 2"/><g fill="rgba(0,0,0,.3)"><circle cx="64" cy="56" r=".9"/><circle cx="68" cy="55" r=".9"/><circle cx="72" cy="56" r=".9"/><circle cx="66" cy="59" r=".9"/><circle cx="70" cy="59" r=".9"/></g>`;
+ else g+=`<rect x="4" y="67" width="92" height="11" rx="5" fill="${o.sole}" stroke="${S}" stroke-width="1.2"/><path d="M8 73 H92" stroke="rgba(0,0,0,.14)"/>`;
+ const L=o.high?[[42,50,48,44],[44,44,50,38],[47,37,53,31],[50,30,56,25]]:[[40,51,46,46],[44,48,50,43],[48,45,54,41],[52,43,58,40]];
+ g+=L.map(l=>`<path d="M${l[0]} ${l[1]} L${l[2]} ${l[3]}" stroke="rgba(0,0,0,.35)" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+ return g;
+}
+function jacket(o){
+ const id='c'+(uid++),b=o.long?96:90;
+ const body=`M36 16 L27 19 L12 30 L6 82 L19 84 L25 44 L25 ${b} L75 ${b} L75 44 L81 84 L94 82 L88 30 L73 19 L64 16 Z`;
+ let g=`<path d="M32 21 Q28 1 50 1 Q72 1 68 21 Z" fill="${o.c2}" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`;
+ g+=`<path d="${body}" transform="translate(2 3)" fill="rgba(0,0,0,.15)"/><path d="${body}" fill="${o.c}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
+ g+=`<clipPath id="${id}"><rect x="0" y="0" width="100" height="45"/></clipPath><path d="${body}" fill="${o.c2}" clip-path="url(#${id})"/>`;
+ g+=`<path d="M41 18 Q41 7 50 7 Q59 7 59 18" fill="${o.sherpa?'#ece5d6':'rgba(255,255,255,.1)'}"/><path d="M50 18 V${b}" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>`;
+ if(o.long)g+=`<path d="M30 62 H44 V70 H30 Z M56 62 H70 V70 H56 Z" fill="none" stroke="rgba(255,255,255,.25)"/>`;
+ return g;
+}
+function varsity(o){
+ const id='c'+(uid++);
+ const body="M36 14 L27 17 L12 28 L6 80 L19 82 L25 42 L25 86 L75 86 L75 42 L81 82 L94 80 L88 28 L73 17 L64 14 Z";
+ let g=`<path d="${body}" transform="translate(2 3)" fill="rgba(0,0,0,.14)"/><path d="${body}" fill="${o.c2}" stroke="${S}" stroke-width="1.1"/>`;
+ g+=`<clipPath id="${id}"><rect x="25.6" y="0" width="48.8" height="100"/></clipPath><path d="${body}" fill="${o.c}" clip-path="url(#${id})"/>`;
+ g+=`<path d="M36 14 Q50 24 64 14 L62 20 Q50 30 38 20 Z" fill="${o.c2}" stroke="${S}" stroke-width=".8"/><path d="M37 17 Q50 27 63 17" stroke="${o.c}" stroke-width="1.6" fill="none"/>`;
+ g+=`<rect x="25" y="79" width="50" height="7" fill="${o.c2}" stroke="${S}" stroke-width=".8"/><path d="M25 82.5 H75" stroke="${o.c}" stroke-width="1.6"/>`;
+ g+=`<path d="M7 74 L19 76 M81 76 L93 74" stroke="${o.c}" stroke-width="1.6"/><path d="M50 24 V79" stroke="rgba(0,0,0,.25)"/>`;
+ g+=[32,44,56,68].map(y=>`<circle cx="50" cy="${y}" r="1.7" fill="#5c5d60"/>`).join('');
+ g+=`<path d="M34 58 L32 72 M66 58 L68 72" stroke="${o.c2}" stroke-width="2" stroke-linecap="round"/>`;
+ return g;
+}
+const draw={top,pants,shoe,jacket,varsity};
+const svg=(it,label)=>`<svg viewBox="0 0 100 100" role="img" aria-label="${label?it.name:''}">${draw[it.k](it)}</svg>`;
+
+const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=(base,o)=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+o);
+function plan(date,hist){
+ const P=PLANS[date];
+ if(P&&P.options&&P.options.length){const opts=P.options.filter(o=>byId[o.t]&&byId[o.b]&&byId[o.s]&&(!o.o||byId[o.o]));if(opts.length)return {o:opts[(P.pick||0)%opts.length],w:P.weather,saved:true}}
+ const p=propose(date,null,hist);return {o:p.options[0],w:null,saved:false};
+}
+let days=[],sel=0,lastKey='',idle=0;
+const pickOf={};
+function build(){
+ const now=new Date(),evening=now.getHours()>=20,first=evening?at(now,1):at(now,0);
+ const hist=Object.values(PLANS).filter(p=>p.date<iso(first)).map(p=>{const o=p.options[(p.pick||0)%p.options.length];return {date:p.date,t:o.t,b:o.b,s:o.s}});
+ days=[];
+ for(let i=0;i<5;i++){
+  const d=at(first,i),ds=iso(d),P=PLANS[ds];let opts=null,w=null,saved=false,pick=0;
+  if(P&&P.options){opts=P.options.filter(o=>byId[o.t]&&byId[o.b]&&byId[o.s]&&(!o.o||byId[o.o]));if(opts.length){saved=true;w=P.weather;pick=P.pick||0}}
+  if(!saved){opts=propose(ds,null,hist).options}
+  if(pickOf[ds]!=null)pick=pickOf[ds];
+  pick=((pick%opts.length)+opts.length)%opts.length;
+  const o=opts[pick];hist.push({date:ds,t:o.t,b:o.b,s:o.s});
+  days.push({d,ds,opts,pick,o,w,saved,evening:evening&&i===0});
+ }
+}
+function show(){
+ const now=new Date(),D=days[sel],o=D.o,t=byId[o.t],b=byId[o.b],s=byId[o.s],ov=o.o?byId[o.o]:null,e=evalOutfit(t,b,s,ov);
+ const work=CONFIG.workDays.includes(D.d.getDay());
+ const rel=iso(D.d)===iso(now)?"Aujourd'hui":iso(D.d)===iso(at(now,1))?'Demain':cap(D.d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
+ $('day').innerHTML=`<b>${cap(now.toLocaleDateString('fr-FR',{weekday:'long'}))}</b> ${now.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`;
+ $('lbl').textContent=rel+' · '+(work?'tenue de travail':'tenue de week-end')+' · '+(D.pick+1)+'/'+D.opts.length;
+ $('name').textContent=nameOf(t,b,s);
+ $('tags').innerHTML=`<span class="tag sc">${fmt(e.sc)}/10</span><span class="tag">${styleOf(t,b)}</span>${D.saved?'':'<span class="tag">estimation</span>'}`;
+ $('why').innerHTML=(o.why||[]).slice(0,3).map(x=>`<li>${x}</li>`).join('')+(o.meteo?`<li class="m">${o.meteo}</li>`:'')+(D.saved?'':'<li class="w">Sans météo : la vraie tenue est choisie la veille au soir.</li>');
+ const w=D.w;
+ $('wx').innerHTML=w&&Number.isFinite(+w.tmax)?`<b>${Math.round(w.tmin)}° / ${Math.round(w.tmax)}°</b>Metz${w.rain!=null?' · pluie '+Math.round(w.rain)+' %':''}${w.desc?'<br>'+w.desc:''}`:`<b>Metz</b>météo pas encore connue`;
+ $('lay').innerHTML=[t,b,s,ov].filter(Boolean).map(it=>`<button class="tile" data-id="${it.id}">${svg(it,1)}<b>${it.name}</b></button>`).join('');
+ $('week').innerHTML=days.map((x,i)=>{const tt=byId[x.o.t],bb=byId[x.o.b];const lab=i===0?(x.evening?'Demain':"Auj."):cap(x.d.toLocaleDateString('fr-FR',{weekday:'long'}));return `<button class="wd" data-day="${i}" aria-current="${i===sel}"><span class="mini">${svg(tt)}${svg(bb)}</span><span><b>${lab}</b><small>${cap(tt.sh)} et ${bb.sh}</small></span></button>`}).join('');
+ $('today').style.display=sel===0?'none':'';
+}
+function piece(id){
+ const it=byId[id],D=days[sel];
+ const others=GR.items.filter(x=>x.cat!==it.cat).map(x=>[x,GR.pair(it,x)]).filter(([x,v])=>v[0]===2&&GR.pair(it,x)[1]&&!/vont avec tout|Tons neutres|Le denim va avec tout/.test(v[1])).slice(0,6);
+ $('card').innerHTML=`<div class="sw">${svg(it,1)}</div><div><h2>${it.name}</h2><p>${it.tip}</p>${others.length?`<div class="goes">${others.map(([x])=>`<span>${svg(x)}${x.sh}</span>`).join('')}</div>`:''}</div><div class="nav x"><button class="main" id="close">Fermer</button></div>`;
+ $('sheet').classList.add('on');
+}
+function tick(){
+ const now=new Date();
+ $('clock').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const key=iso(now)+(now.getHours()>=20);
+ if(key!==lastKey){lastKey=key;sel=0;build();show()}
+ if(++idle>=8&&(sel!==0||$('sheet').classList.contains('on'))){sel=0;$('sheet').classList.remove('on');show()}
+}
+document.addEventListener('click',e=>{
+ idle=0;
+ const b=e.target.closest('button');
+ if(!b){if(e.target.id==='sheet')$('sheet').classList.remove('on');return}
+ if(b.id==='close'){$('sheet').classList.remove('on');return}
+ if(b.id==='other'){const D=days[sel];pickOf[D.ds]=(D.pick+1)%D.opts.length;build();show();return}
+ if(b.id==='today'){sel=0;show();return}
+ if(b.dataset.day){sel=+b.dataset.day;show();return}
+ if(b.dataset.id)piece(b.dataset.id);
+});
+// tenues fraîches : si un fichier plans.json est publié à côté de la page, il remplace l'instantané
+async function refresh(){
+ try{const r=await fetch('plans.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&typeof j==='object'){for(const k in j)if(j[k]&&Array.isArray(j[k].options))PLANS[k]=j[k];build();show()}}catch(err){}
+}
+tick();setInterval(tick,15000);refresh();setInterval(refresh,30*60000);
+}
+</script>
+</body>
+</html>
